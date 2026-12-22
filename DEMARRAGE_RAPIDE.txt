@@ -1,0 +1,12 @@
+CAUSALGUARD v0.2.0 — DÉMARRAGE RAPIDE (WINDOWS)
+
+1. Ouvrir ce dossier causalguard_app.
+2. Double-cliquer sur run_app.bat.
+3. Au premier lancement, laisser le script installer les dépendances.
+4. Ouvrir http://localhost:8501 si le navigateur ne s'ouvre pas automatiquement.
+5. Dans le menu à gauche, choisir « Démo guidée ».
+6. Cliquer sur « Lancer la démonstration complète ».
+7. Explorer ensuite « Surveillance des accès », « Centre de sécurité » et « Audit & tests ».
+
+Pour arrêter : revenir dans la fenêtre noire du terminal et appuyer sur Ctrl+C.
+Les données livrées sont fictives. Ne pas utiliser de vraies données sensibles avec ce prototype.
