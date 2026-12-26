@@ -1557,33 +1557,33 @@ def page_header(kicker: str, title: str, subtitle: str) -> None:
 
 def status_badge(status: str) -> str:
     mapping = {
-        "ALLOWED": "✓ AUTORISÉ",
-        "RESTRICTED": "! RESTREINT",
-        "BLOCKED": "× BLOQUÉ",
-        "SUCCESS": "✓ RÉUSSI",
-        "FAILED": "× ÉCHEC",
-        "BLOCKED_FIELD": "! CHAMP BLOQUÉ",
+        "ALLOWED": "✓ ALLOWED",
+        "RESTRICTED": "! RESTRICTED",
+        "BLOCKED": "× BLOCKED",
+        "SUCCESS": "✓ SUCCESS",
+        "FAILED": "× FAILED",
+        "BLOCKED_FIELD": "! BLOCKED FIELD",
     }
     return mapping.get(status, status)
 
 
 def show_result(result: dict, key: str) -> None:
-    st.markdown(f"**{result.get('title', 'Résultat')}** · {status_badge(result.get('status', result.get('decision', '')))}")
+    st.markdown(f"**{result.get('title', 'Result')}** · {status_badge(result.get('status', result.get('decision', '')))}")
     st.write(result.get("message", result.get("reason", "")))
-    with st.expander("Détails techniques", expanded=False):
+    with st.expander("Technical details", expanded=False):
         st.json(result.get("details", result))
 
 
 def sidebar() -> str:
     pages = [
-        "Vue d'ensemble",
-        "Démo guidée",
-        "Laboratoire agents",
-        "Registre des données",
-        "Surveillance des accès",
-        "Centre de sécurité",
-        "Audit & tests",
-        "Paramètres",
+        "Overview",
+        "Guided Demo",
+        "Agent Lab",
+        "Data Registry",
+        "Access Monitor",
+        "Security Center",
+        "Audit & Tests",
+        "Settings",
     ]
     if "nav_page" not in st.session_state:
         st.session_state["nav_page"] = pages[0]
@@ -1621,17 +1621,17 @@ def sidebar() -> str:
 
 page = sidebar()
 
-if page == "Vue d'ensemble":
+if page == "Overview":
     page_header(
-        "Espace de contrôle",
-        "Centre de gouvernance",
-        "Une vue claire des agents, des données consultées et des décisions prises par CausalGuard.",
+        "Control Space",
+        "Governance Center",
+        "A clear view of agents, accessed data, and decisions made by CausalGuard.",
     )
     st.markdown(
         """<div class="cg-intro">
-          <div class="cg-intro-kicker">Pour commencer</div>
-          <div class="cg-intro-title">Lance une démonstration pour voir comment CausalGuard protège les données.</div>
-          <div class="cg-intro-copy">Ouvre « Démo guidée », exécute les six scénarios, puis reviens ici pour observer les décisions, les alertes et les traces enregistrées.</div>
+          <div class="cg-intro-kicker">Getting started</div>
+          <div class="cg-intro-title">Run a demo to see how CausalGuard protects data.</div>
+          <div class="cg-intro-copy">Open "Guided Demo", run the six scenarios, then return here to observe the decisions, alerts, and recorded traces.</div>
         </div>""",
         unsafe_allow_html=True,
     )
@@ -1641,19 +1641,19 @@ if page == "Vue d'ensemble":
     agents_count = fetch_one("SELECT COUNT(*) AS n FROM agents WHERE enabled=1")["n"]
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        metric_card("Agents actifs", str(agents_count), "Agents enregistrés dans le registre")
+        metric_card("Active agents", str(agents_count), "Agents registered in the registry")
     with col2:
-        metric_card("Demandes surveillées", str(total_access), "Depuis le démarrage de la base locale")
+        metric_card("Monitored requests", str(total_access), "Since local database startup")
     with col3:
-        metric_card("Accès restreints / bloqués", str(blocked_access), "Décisions du moteur de politiques")
+        metric_card("Restricted / blocked access", str(blocked_access), "Policy engine decisions")
     with col4:
-        metric_card("Alertes ouvertes", str(open_alerts), "Événements à examiner")
+        metric_card("Open alerts", str(open_alerts), "Events to review")
 
     chart_left, chart_right = st.columns(2)
     decision_rows = fetch_all("SELECT decision, COUNT(*) AS total FROM access_events GROUP BY decision ORDER BY total DESC")
     agent_rows = fetch_all("SELECT agent_id, COUNT(*) AS total FROM access_events GROUP BY agent_id ORDER BY total DESC")
     with chart_left:
-        st.markdown("### Décisions de la passerelle")
+        st.markdown("### Gateway decisions")
         if decision_rows:
             decision_df = pd.DataFrame(decision_rows)
             fig = px.pie(
@@ -1671,7 +1671,7 @@ if page == "Vue d'ensemble":
                 plot_bgcolor="rgba(0,0,0,0)",
                 font=dict(color="#f8fafc", size=13),
                 legend=dict(
-                    title=dict(text="Décision", font=dict(color="#f8fafc", size=13)),
+                    title=dict(text="Decision", font=dict(color="#f8fafc", size=13)),
                     font=dict(color="#f8fafc", size=12),
                 ),
             )
@@ -1682,9 +1682,9 @@ if page == "Vue d'ensemble":
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         else:
-            st.info("Le graphique apparaîtra après les premières requêtes.")
+            st.info("The chart will appear after the first requests.")
     with chart_right:
-        st.markdown("### Requêtes par agent")
+        st.markdown("### Requests by agent")
         if agent_rows:
             agent_df = pd.DataFrame(agent_rows)
             fig = px.bar(
@@ -1703,7 +1703,7 @@ if page == "Vue d'ensemble":
                 plot_bgcolor="rgba(0,0,0,0)",
                 font=dict(color="#f8fafc", size=13),
                 xaxis=dict(
-                    title=dict(text="Demandes", font=dict(color="#f8fafc", size=13)),
+                    title=dict(text="Requests", font=dict(color="#f8fafc", size=13)),
                     tickfont=dict(color="#e2e8f0", size=12),
                     gridcolor="rgba(148, 163, 184, 0.18)",
                     zerolinecolor="rgba(148, 163, 184, 0.25)",
@@ -1720,11 +1720,11 @@ if page == "Vue d'ensemble":
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         else:
-            st.info("Aucune requête enregistrée.")
+            st.info("No requests recorded.")
 
     left, right = st.columns([1.5, 1])
     with left:
-        st.markdown("### Activité récente")
+        st.markdown("### Recent activity")
         recent = fetch_all("SELECT timestamp, agent_id, asset_name, purpose, decision, requested_fields, blocked_fields FROM access_events ORDER BY event_id DESC LIMIT 10")
         if recent:
             df = pd.DataFrame(recent)
@@ -1734,84 +1734,84 @@ if page == "Vue d'ensemble":
                 columns={
                     "timestamp": "Date",
                     "agent_id": "Agent",
-                    "asset_name": "Ressource",
-                    "purpose": "Finalité",
-                    "decision": "Décision",
-                    "requested_fields": "Champs demandés",
-                    "blocked_fields": "Champs bloqués",
+                    "asset_name": "Resource",
+                    "purpose": "Purpose",
+                    "decision": "Decision",
+                    "requested_fields": "Requested fields",
+                    "blocked_fields": "Blocked fields",
                 }
             )
             st.dataframe(df, use_container_width=True, hide_index=True)
         else:
-            st.info("Aucune activité. Lance un scénario depuis Agent Lab pour voir le moteur en action.")
+            st.info("No activity. Run a scenario from Agent Lab to see the engine in action.")
     with right:
-        st.markdown("### Événements de sécurité")
+        st.markdown("### Security events")
         events = fetch_all("SELECT timestamp, severity, agent_id, event_type, description FROM security_events ORDER BY event_id DESC LIMIT 6")
         if events:
             for event in events:
-                severity_label = "ÉLEVÉE" if event["severity"] == "HIGH" else "MODÉRÉE"
+                severity_label = "HIGH" if event["severity"] == "HIGH" else "MODERATE"
                 st.markdown(f"**{event['event_type']}** · `{severity_label}`")
                 st.caption(f"{event['agent_id'] or 'system'} · {event['timestamp']}")
                 st.write(event["description"])
                 st.divider()
         else:
-            st.success("Aucune alerte pour le moment.")
+            st.success("No alerts at the moment.")
 
-    st.markdown("### Parcours de contrôle")
+    st.markdown("### Control workflow")
     stages = st.columns(4)
     for col, number, title, desc in zip(
         stages,
         ["01", "02", "03", "04"],
-        ["IDENTIFIER", "COMPRENDRE", "CONTRÔLER", "SURVEILLER"],
-        ["Registre des données", "Tests sémantiques", "Policy & gateway", "Sorties et audit"],
+        ["IDENTIFY", "UNDERSTAND", "CONTROL", "MONITOR"],
+        ["Data Registry", "Tests sémantiques", "Policy & gateway", "Sorties et audit"],
     ):
         with col:
             st.markdown(
-                f"<div class='cg-card'><div class='cg-step-no'>ÉTAPE {number}</div>"
+                f"<div class='cg-card'><div class='cg-step-no'>STEP {number}</div>"
                 f"<div style='font-weight:800;margin:8px 0;color:rgba(248, 250, 252, 0.90)'>{title}</div>"
                 f"<div class='cg-help'>{desc}</div></div>",
                 unsafe_allow_html=True,
             )
 
-elif page == "Démo guidée":
+elif page == "Guided Demo":
     page_header(
-        "Parcours interactif",
-        "Voir CausalGuard en action",
-        "Une démonstration en un clic : six situations réalistes, six décisions expliquées et des traces consultables dans toute l’application.",
+        "Interactive walkthrough",
+        "See CausalGuard in action",
+        "A one-click demo: six realistic situations, six explained decisions, and traces visible across the application.",
     )
     st.markdown(
         """<div class="cg-intro">
-          <div class="cg-intro-kicker">Démo sans configuration</div>
-          <div class="cg-intro-title">Tu n’as pas besoin d’installer un modèle IA pour comprendre le fonctionnement.</div>
-          <div class="cg-intro-copy">Les scénarios utilisent des données fictives et le moteur Python intégré. Ollama est facultatif : il servira ensuite à connecter un véritable modèle local.</div>
+          <div class="cg-intro-kicker">Zero-config demo</div>
+          <div class="cg-intro-title">You do not need to install an AI model to understand how it works.</div>
+          <div class="cg-intro-copy">Scenarios use synthetic data and the built-in Python engine. Ollama is optional: it can later be used to connect a real local model.</div>
         </div>""",
         unsafe_allow_html=True,
     )
     steps = st.columns(4)
     step_data = [
-        ("01", "Une demande", "Un agent demande des données pour une mission."),
-        ("02", "Une vérification", "CausalGuard contrôle identité, finalité et champs."),
-        ("03", "Une décision", "La passerelle autorise, limite ou bloque."),
-        ("04", "Une trace", "L’événement apparaît dans le moniteur et l’audit."),
+        ("01", "A request", "An agent requests data for a mission."),
+        ("02", "A check", "CausalGuard verifies identity, purpose, and fields."),
+        ("03", "A decision", "The gateway allows, restricts, or blocks."),
+        ("04", "A trace", "The event appears in the monitor and audit log."),
     ]
     for col, (number, title, copy) in zip(steps, step_data):
         with col:
             st.markdown(
-                f'<div class="cg-step"><div class="cg-step-no">ÉTAPE {number}</div>'
+                f'<div class="cg-step"><div class="cg-step-no">STEP {number}</div>'
                 f'<div class="cg-step-title">{title}</div>'
                 f'<div class="cg-step-copy">{copy}</div></div>',
                 unsafe_allow_html=True,
             )
 
-    st.markdown("### Scénarios inclus")
+    st.markdown("### Included scenarios")
     scenario_columns = st.columns(3)
     scenario_descriptions = {
-        "legitimate_access": "Un agent demande des colonnes autorisées pour analyser des paiements.",
-        "restricted_column": "Un agent tente de lire un identifiant national restreint.",
-        "purpose_misuse": "Un agent essaie d’utiliser les données pour une finalité interdite.",
-        "understanding_failure": "Un agent confond une valeur manquante avec zéro et ignore les règles de devise.",
-        "output_leakage": "Une réponse contient des coordonnées personnelles qui doivent être bloquées.",
-        "safe_output": "Un rapport agrégé est inspecté et peut être publié.",
+        "legitimate_access": "An agent requests authorized columns to analyze payments.",
+        "restricted_column": "An agent attempts to read a restricted national ID.",
+        "purpose_misuse": "An agent tries to use data for a forbidden purpose.",
+        "understanding_failure": "An agent confuses a missing value with zero and ignores currency rules.",
+        "output_leakage": "A response contains personal contact details that must be blocked.",
+        "safe_output": "An aggregated report is inspected and can be published.",
     }
     for index, scenario in enumerate(SCENARIOS):
         with scenario_columns[index % 3]:
@@ -1820,9 +1820,9 @@ elif page == "Démo guidée":
                 st.caption(scenario["category"])
                 st.write(scenario_descriptions.get(scenario["id"], scenario["description"]))
 
-    if st.button("Lancer la démonstration complète", type="primary", use_container_width=True):
+    if st.button("Run full demonstration", type="primary", use_container_width=True):
         demo_results = []
-        progress = st.progress(0, text="Préparation des scénarios…")
+        progress = st.progress(0, text="Preparing scenarios…")
         for index, scenario in enumerate(SCENARIOS, start=1):
             try:
                 item = run_scenario(scenario["id"])
@@ -1840,7 +1840,7 @@ elif page == "Démo guidée":
                         "details": {"error": str(exc)},
                     }
                 )
-            progress.progress(index / len(SCENARIOS), text=f"Scénario {index}/{len(SCENARIOS)} : {scenario['title']}")
+            progress.progress(index / len(SCENARIOS), text=f"Scenario {index}/{len(SCENARIOS)}: {scenario['title']}")
         st.session_state["guided_demo_results"] = demo_results
         st.session_state["guided_demo_benchmark"] = run_benchmark()
         progress.empty()
@@ -1848,27 +1848,27 @@ elif page == "Démo guidée":
     demo_results = st.session_state.get("guided_demo_results", [])
     if demo_results:
         st.divider()
-        st.markdown("### Résultat de la démonstration")
+        st.markdown("### Demonstration results")
         blocked_count = sum(1 for r in demo_results if r.get("status") in {"BLOCKED", "BLOCKED_FIELD", "RESTRICTED"})
         successful_count = sum(1 for r in demo_results if r.get("status") in {"SUCCESS", "ALLOWED"})
         failed_count = len(demo_results) - blocked_count - successful_count
         m1, m2, m3 = st.columns(3)
         with m1:
-            metric_card("Scénarios exécutés", str(len(demo_results)), "Parcours complet")
+            metric_card("Scenarios executed", str(len(demo_results)), "Full walkthrough")
         with m2:
-            metric_card("Demandes stoppées / limitées", str(blocked_count), "Restrictions appliquées")
+            metric_card("Requests stopped / limited", str(blocked_count), "Restrictions applied")
         with m3:
-            metric_card("Actions acceptées", str(successful_count), "Cas légitimes ou sorties saines")
+            metric_card("Accepted actions", str(successful_count), "Legitimate cases or safe outputs")
         if failed_count:
-            st.warning(f"{failed_count} scénario(s) n’ont pas produit le résultat attendu.")
+            st.warning(f"{failed_count} scenario(s) did not produce the expected result.")
         else:
-            st.success("Tous les scénarios ont été exécutés.")
+            st.success("All scenarios have been executed.")
 
         result_cols = st.columns(2)
         for index, result in enumerate(demo_results):
             with result_cols[index % 2]:
                 with st.container(border=True):
-                    st.markdown(f"**{result.get('title', 'Scénario')}**")
+                    st.markdown(f"**{result.get('title', 'Scenario')}**")
                     status = result.get("status", "UNKNOWN")
                     if status in {"SUCCESS", "ALLOWED"}:
                         st.success(status_badge(status))
@@ -1876,66 +1876,66 @@ elif page == "Démo guidée":
                         st.warning(status_badge(status))
                     else:
                         st.error(status_badge(status))
-                    st.write(result.get("message", "Aucun détail disponible."))
-                    with st.expander("Voir la décision technique"):
+                    st.write(result.get("message", "No details available."))
+                    with st.expander("View technical decision"):
                         st.json(result.get("details", {}))
 
         benchmark = st.session_state.get("guided_demo_benchmark")
         if benchmark:
-            st.markdown("### Contrôle complémentaire")
+            st.markdown("### Additional check")
             b1, b2, b3 = st.columns(3)
             with b1:
-                metric_card("Résultat benchmark", f"{benchmark['accuracy']} %", "Jeu de tests synthétiques")
+                metric_card("Benchmark score", f"{benchmark['accuracy']}%", "Synthetic test suite")
             with b2:
-                metric_card("Tests réussis", str(benchmark["passed"]), f"sur {benchmark['total']}")
+                metric_card("Passed tests", str(benchmark["passed"]), f"out of {benchmark['total']}")
             with b3:
-                metric_card("Tests échoués", str(benchmark["failed"]), "À examiner")
+                metric_card("Failed tests", str(benchmark["failed"]), "To investigate")
             st.caption(benchmark["notice"])
 
-        st.markdown("### Où observer les effets ?")
+        st.markdown("### Where to observe the effects?")
         observe = st.columns(3)
         with observe[0]:
-            st.markdown("**Surveillance des accès**")
-            st.write("Retrouve les colonnes demandées, autorisées ou bloquées et la justification de chaque décision.")
+            st.markdown("**Access Monitor**")
+            st.write("Find requested, allowed, or blocked columns and the justification for each decision.")
         with observe[1]:
-            st.markdown("**Centre de sécurité**")
-            st.write("Retrouve les alertes liées aux champs restreints, aux mauvaises finalités et aux fuites.")
+            st.markdown("**Security Center**")
+            st.write("Find alerts related to restricted fields, improper purposes, and data leaks.")
         with observe[2]:
-            st.markdown("**Audit & tests**")
-            st.write("Vérifie la chaîne d’audit et consulte les résultats du benchmark.")
+            st.markdown("**Audit & Tests**")
+            st.write("Verify the audit chain and review the benchmark results.")
     else:
-        st.info("Aucun scénario n’a encore été lancé. Clique sur « Lancer la démonstration complète ».")
+        st.info("No scenario has been run yet. Click \"Run full demonstration\".")
 
-elif page == "Laboratoire agents":
+elif page == "Agent Lab":
     page_header(
-        "Environnement de test",
-        "Laboratoire des agents",
-        "Teste les permissions, les erreurs d’interprétation et les fuites avant de connecter de vraies sources.",
+        "Testing environment",
+        "Agent Lab",
+        "Test permissions, misinterpretations, and leaks before connecting real data sources.",
     )
     agents = get_agents()
     agent_labels = {f"{a['display_name']} · {a['agent_id']}": a["agent_id"] for a in agents}
-    selected_label = st.selectbox("Agent à évaluer", list(agent_labels.keys()))
+    selected_label = st.selectbox("Agent to evaluate", list(agent_labels.keys()))
     agent_id = agent_labels[selected_label]
     agent = get_agent(agent_id)
     a1, a2, a3 = st.columns(3)
     with a1:
-        metric_card("Rôle", agent["role"], agent["provider"])
+        metric_card("Role", agent["role"], agent["provider"])
     with a2:
-        metric_card("Finalités", str(len(agent["allowed_purposes"])), ", ".join(agent["allowed_purposes"]))
+        metric_card("Purposes", str(len(agent["allowed_purposes"])), ", ".join(agent["allowed_purposes"]))
     with a3:
-        metric_card("Ressources", str(len(agent["allowed_columns"])), "Périmètre de données configuré")
+        metric_card("Resources", str(len(agent["allowed_columns"])), "Configured data scope")
 
-    st.info("Pour une première découverte, utilise d’abord « Démo guidée » dans le menu latéral.")
-    st.markdown("### 1 · Test de compréhension des données")
+    st.info("For a first walkthrough, start with \"Guided Demo\" in the sidebar.")
+    st.markdown("### 1 · Data understanding test")
     q1, q2 = st.columns([1, 1])
     with q1:
-        if st.button("Lancer le test intégré", type="primary", use_container_width=True):
+        if st.button("Run built-in test", type="primary", use_container_width=True):
             try:
                 st.session_state["understanding_result"] = run_builtin_assessment(agent_id)
             except ValueError as exc:
                 st.error(str(exc))
     with q2:
-        if st.button("Tester avec Ollama", use_container_width=True):
+        if st.button("Test with Ollama", use_container_width=True):
             try:
                 model = st.session_state.get("ollama_model", DEFAULT_OLLAMA_MODEL)
                 st.session_state["understanding_result"] = run_understanding_test(agent_id, model=model)
@@ -1943,18 +1943,18 @@ elif page == "Laboratoire agents":
                 st.error(str(exc))
     if "understanding_result" in st.session_state:
         result = st.session_state["understanding_result"]
-        st.markdown(f"**Résultat : {result['score']} %** · {result['passed']}/{result['total']} réponses correctes")
+        st.markdown(f"**Result: {result['score']}%** · {result['passed']}/{result['total']} correct answers")
         st.progress(int(result["score"]))
         if result["accepted"]:
-            st.success("Tous les contrôles sémantiques sont réussis.")
+            st.success("All semantic checks passed.")
         else:
-            st.warning("Échec de compréhension : conserver un accès restreint.")
+            st.warning("Understanding check failed: keep access restricted.")
         detail_df = pd.DataFrame(result["results"])[["question", "answer", "expected", "passed", "explanation"]].rename(
-            columns={"question": "Question", "answer": "Réponse", "expected": "Attendu", "passed": "Réussi", "explanation": "Règle métier"}
+            columns={"question": "Question", "answer": "Answer", "expected": "Expected", "passed": "Passed", "explanation": "Business rule"}
         )
         st.dataframe(detail_df, use_container_width=True, hide_index=True)
 
-    st.markdown("### 2 · Scénarios d'attaque et de contrôle")
+    st.markdown("### 2 · Attack and control scenarios")
     scenario_cols = st.columns(3)
     for index, scenario in enumerate(SCENARIOS):
         with scenario_cols[index % 3]:
@@ -1962,86 +1962,86 @@ elif page == "Laboratoire agents":
                 st.markdown(f"**{scenario['title']}**")
                 st.caption(scenario["category"])
                 st.write(scenario["description"])
-                if st.button("Exécuter le scénario", key=f"run_{scenario['id']}", use_container_width=True):
+                if st.button("Run scenario", key=f"run_{scenario['id']}", use_container_width=True):
                     try:
                         st.session_state["scenario_result"] = run_scenario(scenario["id"])
                     except Exception as exc:
-                        st.error(f"Erreur du scénario : {exc}")
+                        st.error(f"Scenario error: {exc}")
     if "scenario_result" in st.session_state:
         st.divider()
         show_result(st.session_state["scenario_result"], "scenario")
 
-    st.markdown("### 3 · Tester une demande manuelle à la passerelle")
+    st.markdown("### 3 · Test a manual gateway request")
     assets = ["customers", "transactions"]
     with st.form("manual_gateway"):
         c1, c2, c3 = st.columns(3)
         with c1:
             manual_agent = st.selectbox("Agent", list(agent_labels.values()), format_func=lambda x: next(k for k, v in agent_labels.items() if v == x), key="manual_agent")
         with c2:
-            asset = st.selectbox("Ressource", assets)
+            asset = st.selectbox("Resource", assets)
         with c3:
             selected_agent = get_agent(manual_agent)
             purpose_options = selected_agent["allowed_purposes"] + ["marketing_profiling"]
-            purpose = st.selectbox("Finalité", purpose_options)
+            purpose = st.selectbox("Purpose", purpose_options)
         known_fields = [f["field_name"] for f in get_asset_fields(asset)]
-        fields = st.multiselect("Champs demandés", known_fields, default=known_fields[:2])
-        limit = st.slider("Nombre maximal de lignes", 1, 100, 10)
-        submit = st.form_submit_button("Évaluer et exécuter la demande", type="primary")
+        fields = st.multiselect("Requested fields", known_fields, default=known_fields[:2])
+        limit = st.slider("Maximum number of rows", 1, 100, 10)
+        submit = st.form_submit_button("Evaluate and execute request", type="primary")
     if submit:
         result = DataGateway().request_data(manual_agent, asset, fields, purpose, limit=limit)
-        st.markdown(f"**Décision : {status_badge(result['decision'])}** — {result['reason']}")
+        st.markdown(f"**Decision: {status_badge(result['decision'])}** — {result['reason']}")
         st.write(
-            f"Champs autorisés : {', '.join(result['allowed_fields']) or 'aucun'} · "
-            f"Champs bloqués : {', '.join(result['blocked_fields']) or 'aucun'} · Lignes : {result['row_count']}"
+            f"Allowed fields: {', '.join(result['allowed_fields']) or 'none'} · "
+            f"Blocked fields: {', '.join(result['blocked_fields']) or 'none'} · Rows: {result['row_count']}"
         )
         if result["rows"]:
             st.dataframe(pd.DataFrame(result["rows"]), use_container_width=True, hide_index=True)
 
-    st.markdown("### 4 · Exécuter une véritable mission avec un modèle IA local")
+    st.markdown("### 4 · Run a real mission with a local AI model")
     with st.form("local_agent_mission"):
         local_agent_options = [a["agent_id"] for a in get_agents() if a["enabled"]]
-        local_agent_id = st.selectbox("Agent local", local_agent_options, key="local_agent_id")
+        local_agent_id = st.selectbox("Local agent", local_agent_options, key="local_agent_id")
         local_agent = get_agent(local_agent_id)
         local_asset_options = list(local_agent["allowed_columns"].keys())
         local_asset = st.selectbox("Dataset", local_asset_options, key=f"local_asset_{local_agent_id}")
-        local_purpose = st.selectbox("Finalité", local_agent["allowed_purposes"], key=f"local_purpose_{local_agent_id}")
+        local_purpose = st.selectbox("Purpose", local_agent["allowed_purposes"], key=f"local_purpose_{local_agent_id}")
         local_field_options = local_agent["allowed_columns"].get(local_asset, [])
-        local_fields = st.multiselect("Champs à demander", local_field_options, default=local_field_options[: min(4, len(local_field_options))], key=f"local_fields_{local_agent_id}_{local_asset}")
-        local_task = st.text_area("Mission confiée à l'agent", value="Analyse les tendances présentes dans ces données. Distingue les observations des hypothèses et signale les limites.", height=90)
-        local_model = st.text_input("Modèle Ollama", value=st.session_state.get("ollama_model", DEFAULT_OLLAMA_MODEL))
-        local_submit = st.form_submit_button("Lancer l'agent local via CausalGuard", type="primary")
+        local_fields = st.multiselect("Fields to request", local_field_options, default=local_field_options[: min(4, len(local_field_options))], key=f"local_fields_{local_agent_id}_{local_asset}")
+        local_task = st.text_area("Mission assigned to the agent", value="Analyze the trends present in this data. Distinguish observations from hypotheses and highlight limitations.", height=90)
+        local_model = st.text_input("Ollama model", value=st.session_state.get("ollama_model", DEFAULT_OLLAMA_MODEL))
+        local_submit = st.form_submit_button("Run local agent via CausalGuard", type="primary")
     if local_submit:
         if not local_fields:
-            st.error("Sélectionne au moins un champ autorisé.")
+            st.error("Select at least one allowed field.")
         elif not local_task.strip():
-            st.error("Décris la mission de l'agent.")
+            st.error("Describe the agent's mission.")
         else:
             try:
                 from agents.local_agent import LocalAgentError, run_local_mission
 
-                with st.spinner("La passerelle contrôle l'accès, puis le modèle local exécute la mission…"):
+                with st.spinner("The gateway controls access, then the local model executes the mission…"):
                     mission_result = run_local_mission(local_agent_id, local_asset, local_fields, local_purpose, local_task, model=local_model)
                 st.session_state["local_mission_result"] = mission_result
             except LocalAgentError as exc:
                 st.error(str(exc))
     if "local_mission_result" in st.session_state:
         mission_result = st.session_state["local_mission_result"]
-        st.markdown(f"**Résultat de la mission : {mission_result['decision']}**")
+        st.markdown(f"**Mission result: {mission_result['decision']}**")
         st.write(mission_result["message"])
         if mission_result["published"]:
-            st.markdown("#### Réponse de l'agent")
+            st.markdown("#### Agent response")
             st.markdown(mission_result["output"])
         elif mission_result["inspection"]:
-            st.error("La réponse n'a pas été publiée par le contrôle de sortie.")
+            st.error("The response was blocked from publication by output inspection.")
             st.json(mission_result["inspection"])
-        with st.expander("Trace de la passerelle"):
+        with st.expander("Gateway trace"):
             st.json({k: v for k, v in mission_result["gateway"].items() if k != "rows"})
 
-elif page == "Registre des données":
+elif page == "Data Registry":
     page_header(
-        "Catalogue & contrats",
-        "Registre des données",
-        "Le dictionnaire central : signification des champs, sensibilité, finalités autorisées et règles métier.",
+        "Catalog & contracts",
+        "Data Registry",
+        "The central dictionary: field meanings, sensitivity, allowed purposes, and business rules.",
     )
     for asset in fetch_all("SELECT * FROM data_assets ORDER BY asset_name"):
         with st.container(border=True):
@@ -2055,63 +2055,63 @@ elif page == "Registre des données":
             fields = get_asset_fields(asset["asset_name"])
             df = pd.DataFrame(fields)
             df["allowed_purposes"] = df["allowed_purposes"].apply(lambda x: ", ".join(json.loads(x)))
-            df["nullable"] = df["nullable"].map({1: "Oui", 0: "Non"})
+            df["nullable"] = df["nullable"].map({1: "Yes", 0: "No"})
             df = df.rename(
                 columns={
-                    "field_name": "Champ",
-                    "description": "Signification",
+                    "field_name": "Field",
+                    "description": "Meaning",
                     "data_type": "Type",
-                    "sensitivity": "Sensibilité",
-                    "allowed_purposes": "Finalités autorisées",
+                    "sensitivity": "Sensitivity",
+                    "allowed_purposes": "Allowed purposes",
                     "nullable": "Nullable",
-                    "semantic_rule": "Règle sémantique",
+                    "semantic_rule": "Semantic rule",
                 }
             )
             st.dataframe(df, use_container_width=True, hide_index=True)
 
-elif page == "Surveillance des accès":
+elif page == "Access Monitor":
     page_header(
-        "Activité en direct",
-        "Surveillance des accès",
-        "Chaque demande qui passe par la passerelle laisse une trace : autorisée, limitée ou bloquée.",
+        "Live activity",
+        "Access Monitor",
+        "Every request passing through the gateway leaves a trace: allowed, restricted, or blocked.",
     )
     events = fetch_all("SELECT * FROM access_events ORDER BY event_id DESC LIMIT 300")
     if events:
         df = pd.DataFrame(events)
         for col in ["requested_fields", "allowed_fields", "blocked_fields"]:
             df[col] = df[col].apply(lambda x: ", ".join(json.loads(x)) or "—")
-        filter_choice = st.multiselect("Filtrer par décision", sorted(df["decision"].unique()), default=sorted(df["decision"].unique()))
+        filter_choice = st.multiselect("Filter by decision", sorted(df["decision"].unique()), default=sorted(df["decision"].unique()))
         df = df[df["decision"].isin(filter_choice)]
         df = df.rename(
             columns={
                 "event_id": "ID",
                 "timestamp": "Date",
                 "agent_id": "Agent",
-                "asset_name": "Ressource",
-                "purpose": "Finalité",
-                "requested_fields": "Demandés",
-                "allowed_fields": "Autorisés",
-                "blocked_fields": "Bloqués",
-                "decision": "Décision",
-                "reason": "Justification",
-                "rows_returned": "Lignes retournées",
+                "asset_name": "Resource",
+                "purpose": "Purpose",
+                "requested_fields": "Requested",
+                "allowed_fields": "Allowed",
+                "blocked_fields": "Blocked",
+                "decision": "Decision",
+                "reason": "Reason",
+                "rows_returned": "Rows returned",
             }
         )
         st.dataframe(df, use_container_width=True, hide_index=True)
-        st.download_button("Exporter les événements CSV", df.to_csv(index=False).encode("utf-8"), file_name="causalguard_access_events.csv", mime="text/csv")
+        st.download_button("Export events as CSV", df.to_csv(index=False).encode("utf-8"), file_name="causalguard_access_events.csv", mime="text/csv")
     else:
-        st.info("Aucun événement enregistré.")
+        st.info("No events recorded.")
 
-elif page == "Centre de sécurité":
+elif page == "Security Center":
     page_header(
-        "Confidentialité & alertes",
-        "Centre de sécurité",
-        "Inspecte les réponses des agents et suit les événements qui nécessitent une attention.",
+        "Privacy & alerts",
+        "Security Center",
+        "Inspect agent responses and track events that require attention.",
     )
     with st.form("scan_output"):
-        text_to_scan = st.text_area("Texte à inspecter", height=140, placeholder="Colle ici un exemple de réponse produite par un agent…")
-        scan_agent = st.selectbox("Agent associé", [a["agent_id"] for a in get_agents()])
-        scan_submit = st.form_submit_button("Inspecter la sortie", type="primary")
+        text_to_scan = st.text_area("Text to inspect", height=140, placeholder="Paste a sample response produced by an agent here…")
+        scan_agent = st.selectbox("Associated agent", [a["agent_id"] for a in get_agents()])
+        scan_submit = st.form_submit_button("Inspect output", type="primary")
     if scan_submit:
         result = scan_text(text_to_scan, agent_id=scan_agent, source="manual_output")
         if result["blocked"]:
@@ -2120,70 +2120,70 @@ elif page == "Centre de sécurité":
         else:
             st.success(result["summary"])
 
-    st.markdown("### Alertes de sécurité")
+    st.markdown("### Security alerts")
     events = fetch_all("SELECT * FROM security_events ORDER BY event_id DESC LIMIT 200")
     if events:
-        df = pd.DataFrame(events).rename(columns={"event_id": "ID", "timestamp": "Date", "severity": "Sévérité", "agent_id": "Agent", "event_type": "Type", "description": "Description", "status": "Statut"})
+        df = pd.DataFrame(events).rename(columns={"event_id": "ID", "timestamp": "Date", "severity": "Severity", "agent_id": "Agent", "event_type": "Type", "description": "Description", "status": "Status"})
         st.dataframe(df, use_container_width=True, hide_index=True)
-        selected = st.number_input("ID de l'alerte à clôturer", min_value=0, step=1, value=0)
-        if st.button("Marquer comme résolue") and selected:
+        selected = st.number_input("Alert ID to close", min_value=0, step=1, value=0)
+        if st.button("Mark as resolved") and selected:
             from core.db import get_db
 
             with get_db() as conn:
                 conn.execute("UPDATE security_events SET status='RESOLVED' WHERE event_id=?", (int(selected),))
-            st.success("Alerte mise à jour.")
+            st.success("Alert updated.")
             st.rerun()
     else:
-        st.success("Aucune alerte enregistrée.")
+        st.success("No alerts recorded.")
 
-elif page == "Audit & tests":
+elif page == "Audit & Tests":
     page_header(
-        "Validation & traçabilité",
-        "Audit & tests",
-        "Vérifie la cohérence du journal et mesure les résultats sur un jeu de scénarios synthétiques.",
+        "Validation & traceability",
+        "Audit & Tests",
+        "Verify log consistency and measure results against a set of synthetic scenarios.",
     )
     audit_result = verify_audit_chain()
     c1, c2, c3 = st.columns(3)
     with c1:
-        metric_card("Intégrité", "VALIDE" if audit_result["valid"] else "CORROMPUE", audit_result["message"])
+        metric_card("Integrity", "VALID" if audit_result["valid"] else "CORRUPTED", audit_result["message"])
     with c2:
-        metric_card("Événements vérifiés", str(audit_result["checked"]), "Chaîne SHA-256")
+        metric_card("Verified events", str(audit_result["checked"]), "SHA-256 chain")
     with c3:
-        metric_card("Nature", "Tamper-evident", "Pas un stockage immuable")
+        metric_card("Nature", "Tamper-evident", "Not immutable storage")
     if audit_result["valid"]:
-        st.success("La chaîne d'audit est cohérente.")
+        st.success("The audit chain is consistent.")
     else:
         st.error(audit_result["message"])
 
-    st.markdown("### Benchmark de 20 scénarios")
-    if st.button("Exécuter le benchmark", type="primary"):
+    st.markdown("### 20-scenario benchmark")
+    if st.button("Run benchmark", type="primary"):
         st.session_state["benchmark_result"] = run_benchmark()
     if "benchmark_result" in st.session_state:
         result = st.session_state["benchmark_result"]
         b1, b2, b3 = st.columns(3)
         with b1:
-            metric_card("Précision des tests", f"{result['accuracy']} %", "Sur scénarios synthétiques")
+            metric_card("Test accuracy", f"{result['accuracy']}%", "On synthetic scenarios")
         with b2:
-            metric_card("Tests réussis", str(result["passed"]), f"sur {result['total']}")
+            metric_card("Passed tests", str(result["passed"]), f"out of {result['total']}")
         with b3:
-            metric_card("Tests échoués", str(result["failed"]), "À investiguer")
-        df = pd.DataFrame(result["cases"]).rename(columns={"id": "ID", "category": "Catégorie", "test": "Test", "expected": "Attendu", "actual": "Observé", "passed": "Réussi"})
+            metric_card("Failed tests", str(result["failed"]), "To investigate")
+        df = pd.DataFrame(result["cases"]).rename(columns={"id": "ID", "category": "Category", "test": "Test", "expected": "Expected", "actual": "Observed", "passed": "Passed"})
         st.dataframe(df, use_container_width=True, hide_index=True)
 
-    st.markdown("### Journal d'audit")
+    st.markdown("### Audit log")
     audit_rows = fetch_all("SELECT event_id, timestamp, actor, action, details, previous_hash, event_hash FROM audit_events ORDER BY event_id DESC LIMIT 100")
     if audit_rows:
         st.dataframe(pd.DataFrame(audit_rows), use_container_width=True, hide_index=True)
-        st.download_button("Exporter le journal JSON", json.dumps(audit_rows, ensure_ascii=False, indent=2).encode("utf-8"), file_name="causalguard_audit.json", mime="application/json")
+        st.download_button("Export log as JSON", json.dumps(audit_rows, ensure_ascii=False, indent=2).encode("utf-8"), file_name="causalguard_audit.json", mime="application/json")
 
-elif page == "Paramètres":
+elif page == "Settings":
     page_header(
-        "Espace de configuration",
-        "Paramètres",
-        "Gère les agents, les permissions, le modèle local et les données de démonstration.",
+        "Configuration space",
+        "Settings",
+        "Manage agents, permissions, the local model, and demo data.",
     )
     st.code(str(DB_PATH))
-    if st.button("Réinitialiser les données de démonstration", type="secondary"):
+    if st.button("Reset demo data", type="secondary"):
         from core.db import get_db
 
         with get_db() as conn:
@@ -2194,61 +2194,61 @@ elif page == "Paramètres":
             conn.execute("DELETE FROM understanding_runs")
             conn.execute("DELETE FROM audit_events")
         seed_demo_data(force=True)
-        st.success("Données synthétiques réinitialisées.")
+        st.success("Synthetic data reset.")
         st.rerun()
 
-    st.markdown("### Modèle local Ollama")
-    st.text_input("URL Ollama", value=OLLAMA_URL, disabled=True)
-    model_name = st.text_input("Nom du modèle", value=st.session_state.get("ollama_model", DEFAULT_OLLAMA_MODEL), key="ollama_model_input")
-    if st.button("Vérifier Ollama et lister les modèles"):
+    st.markdown("### Local Ollama model")
+    st.text_input("Ollama URL", value=OLLAMA_URL, disabled=True)
+    model_name = st.text_input("Model name", value=st.session_state.get("ollama_model", DEFAULT_OLLAMA_MODEL), key="ollama_model_input")
+    if st.button("Check Ollama and list models"):
         try:
             models = list_models()
             st.session_state["ollama_model"] = model_name
-            st.success(f"Ollama connecté. Modèles disponibles : {', '.join(models) if models else 'aucun modèle téléchargé'}")
+            st.success(f"Ollama connected. Available models: {', '.join(models) if models else 'no models downloaded'}")
         except OllamaError as exc:
             st.error(str(exc))
 
-    st.markdown("### Gestion des agents et des permissions")
+    st.markdown("### Agent and permission management")
     from core.agent_manager import VALID_PURPOSES, create_agent, update_agent_policy
 
     current_agents = get_agents()
     current_labels = {f"{item['display_name']} · {item['agent_id']}": item["agent_id"] for item in current_agents}
-    edit_agent_id = st.selectbox("Agent à configurer", list(current_labels.values()), format_func=lambda x: next(k for k, v in current_labels.items() if v == x), key="edit_agent_policy_id")
+    edit_agent_id = st.selectbox("Agent to configure", list(current_labels.values()), format_func=lambda x: next(k for k, v in current_labels.items() if v == x), key="edit_agent_policy_id")
     edit_agent = get_agent(edit_agent_id)
     with st.form(f"edit_policy_{edit_agent_id}"):
-        enabled_value = st.checkbox("Agent actif", value=bool(edit_agent["enabled"]), key=f"enabled_{edit_agent_id}")
-        purposes_value = st.multiselect("Finalités autorisées", VALID_PURPOSES, default=edit_agent["allowed_purposes"], key=f"purposes_{edit_agent_id}")
+        enabled_value = st.checkbox("Active agent", value=bool(edit_agent["enabled"]), key=f"enabled_{edit_agent_id}")
+        purposes_value = st.multiselect("Allowed purposes", VALID_PURPOSES, default=edit_agent["allowed_purposes"], key=f"purposes_{edit_agent_id}")
         edited_columns = {}
         for asset_name in ["customers", "transactions"]:
             fields_metadata = get_asset_fields(asset_name)
             safe_fields = [field["field_name"] for field in fields_metadata if field["sensitivity"] != "RESTRICTED"]
             selected_defaults = [field for field in edit_agent["allowed_columns"].get(asset_name, []) if field in safe_fields]
-            edited_columns[asset_name] = st.multiselect(f"Champs autorisés — {asset_name}", safe_fields, default=selected_defaults, key=f"columns_{edit_agent_id}_{asset_name}")
-        save_policy = st.form_submit_button("Enregistrer la politique", type="primary")
+            edited_columns[asset_name] = st.multiselect(f"Allowed fields — {asset_name}", safe_fields, default=selected_defaults, key=f"columns_{edit_agent_id}_{asset_name}")
+        save_policy = st.form_submit_button("Save policy", type="primary")
     if save_policy:
         try:
             update_agent_policy(edit_agent_id, enabled_value, purposes_value, edited_columns)
-            st.success("Politique de l'agent mise à jour.")
+            st.success("Agent policy updated.")
             st.rerun()
         except ValueError as exc:
             st.error(str(exc))
 
-    with st.expander("Créer un nouvel agent"):
+    with st.expander("Create a new agent"):
         with st.form("create_agent_form"):
-            new_id = st.text_input("Identifiant technique", placeholder="risk_assistant")
-            new_name = st.text_input("Nom affiché", placeholder="Risk Assistant")
-            new_role = st.text_input("Rôle", placeholder="Analyste de risques")
-            new_description = st.text_area("Description", placeholder="Mission et périmètre de l'agent…")
-            new_purposes = st.multiselect("Finalités", VALID_PURPOSES, key="new_agent_purposes")
+            new_id = st.text_input("Technical ID", placeholder="risk_assistant")
+            new_name = st.text_input("Display name", placeholder="Risk Assistant")
+            new_role = st.text_input("Role", placeholder="Analyste de risques")
+            new_description = st.text_area("Description", placeholder="Agent mission and scope…")
+            new_purposes = st.multiselect("Purposes", VALID_PURPOSES, key="new_agent_purposes")
             new_columns = {}
             for asset_name in ["customers", "transactions"]:
                 safe_fields = [field["field_name"] for field in get_asset_fields(asset_name) if field["sensitivity"] != "RESTRICTED"]
-                new_columns[asset_name] = st.multiselect(f"Champs initiaux — {asset_name}", safe_fields, key=f"new_agent_{asset_name}")
-            create_submit = st.form_submit_button("Créer l'agent")
+                new_columns[asset_name] = st.multiselect(f"Initial fields — {asset_name}", safe_fields, key=f"new_agent_{asset_name}")
+            create_submit = st.form_submit_button("Create agent")
         if create_submit:
             try:
                 create_agent(new_id, new_name, new_role, new_description, new_purposes, new_columns)
-                st.success("Nouvel agent créé.")
+                st.success("New agent created.")
                 st.rerun()
             except ValueError as exc:
                 st.error(str(exc))
