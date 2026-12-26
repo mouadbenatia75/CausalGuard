@@ -1468,13 +1468,63 @@ div[data-testid="stExpander"] {
 [data-testid="stMarkdownContainer"] h4,
 [data-testid="stCaptionContainer"],
 [data-testid="stWidgetLabel"] label {
-  color: var(--ink) !important;
+  color: var(--ink);
 }
 [data-testid="stTextInput"] input,
 [data-testid="stTextArea"] textarea,
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
 [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
   color: var(--ink) !important;
+}
+
+/* Contraste intelligent : fond clair/blanc => texte noir */
+[data-testid="stAlert"],
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] li,
+[data-testid="stAlert"] code,
+[data-testid="stNotification"],
+[data-testid="stNotification"] * {
+  color: #0f172a !important;
+}
+
+/* Force un fond propre et sombre cohérent pour les bandeaux d'alerte ou clair avec texte noir */
+div[data-baseweb="notification"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+div[data-baseweb="notification"] p,
+div[data-baseweb="notification"] div,
+div[data-baseweb="notification"] span {
+  color: #0f172a !important;
+}
+
+/* Tableaux / DataFrames : fond blanc => texte noir */
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"],
+[data-testid="stTable"] * {
+  color: #0f172a !important;
+}
+
+/* Boutons sur fond sombre vs primaire */
+.stButton > button,
+[data-testid="stDownloadButton"] button {
+  color: #f8fafc !important;
+}
+.stButton > button[kind="primary"] {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+/* Code blocks sur fond clair */
+[data-testid="stCodeBlock"],
+[data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
 }
 
 hr { border-color: var(--border); }
@@ -1619,8 +1669,16 @@ if page == "Vue d'ensemble":
                 height=260,
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
-                font_color="rgba(226, 232, 240, 0.82)",
-                legend_title_text="Décision",
+                font=dict(color="#f8fafc", size=13),
+                legend=dict(
+                    title=dict(text="Décision", font=dict(color="#f8fafc", size=13)),
+                    font=dict(color="#f8fafc", size=12),
+                ),
+            )
+            fig.update_traces(
+                textfont=dict(color="#0f172a", size=13),
+                insidetextfont=dict(color="#0f172a", size=13),
+                outsidetextfont=dict(color="#f8fafc", size=12),
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         else:
@@ -1643,11 +1701,23 @@ if page == "Vue d'ensemble":
                 height=260,
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
-                font_color="rgba(226, 232, 240, 0.82)",
-                xaxis_title="Demandes",
-                yaxis_title="",
+                font=dict(color="#f8fafc", size=13),
+                xaxis=dict(
+                    title=dict(text="Demandes", font=dict(color="#f8fafc", size=13)),
+                    tickfont=dict(color="#e2e8f0", size=12),
+                    gridcolor="rgba(148, 163, 184, 0.18)",
+                    zerolinecolor="rgba(148, 163, 184, 0.25)",
+                ),
+                yaxis=dict(
+                    title="",
+                    tickfont=dict(color="#f8fafc", size=12),
+                ),
             )
-            fig.update_traces(marker_line_width=0, textposition="outside")
+            fig.update_traces(
+                marker_line_width=0,
+                textposition="outside",
+                textfont=dict(color="#f8fafc", size=13),
+            )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
         else:
             st.info("Aucune requête enregistrée.")
